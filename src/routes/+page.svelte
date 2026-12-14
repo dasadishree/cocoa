@@ -1,9 +1,27 @@
 <script>
     import './page.css';
-    let started = false;
+    import {questions, calculateResult } from '#lib/quiz.js';
 
-    function startQuiz() {
-        started = true;
+    let started = $state(false);
+    let currentQuestion=$state(0);
+    let answers=$state({});
+    let finished=$state(false);
+    let result=$state(null);
+    function startQuiz(){
+        started=true;
+    }
+    function chooseAnswer(label){
+        const updatedAnswers = {
+            ...answers,
+            [questions[currentQuestion].id]: label
+        };
+        answers=updatedAnswers;
+        if(currentQuestion === questions.length - 1){
+            result = calculateResult(updatedAnswers);
+            finished = true;
+        } else{
+            currentQuestion += 1;
+        }
     }
 </script>
 
@@ -33,11 +51,32 @@
                 let's go! <span>↗</span>
             </button>
         </section>
-    {:else}
+
+    {:else if !finished}
         <section class="quiz">
-            <p class="eyebrow">question {currentQuestion + 1} out of 5</p>
-            <h2>let's start!!!</h2>
-            <p>can i guess what pins ur interest</p>
+            <p class="eyebrow">question {currentQuestion + 1} out of {questions.length}</p>
+            <h1>{questions[currentQuestion].question}</h1>
+
+            <div class="answers-options">
+                {#each questions[currentQuestion].answers as option}
+                    <button
+                        class="answer-button"
+                        onclick={() => chooseAnswer(option.label)}
+                    >
+                        {option.text}
+                    </button>
+                {/each}
+            </div>
+        </section>
+
+    {:else}
+        <section class="result">
+            <h1>YOUR IMAGE IS:</h1>
+            <img
+                class="result-image"
+                src={result.image}
+                alt="your personality quiz result"
+            />
         </section>
     {/if}
 </main>
